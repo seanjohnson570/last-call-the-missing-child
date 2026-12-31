@@ -1,3 +1,4 @@
+// LAST CALL shared character AI Worker — deployment refresh 2026-12-31.
 const personalities = {
   "Ollie": "Friendly, playful, welcoming, but occasionally unsettling. He knows fragments about the missing child and hides things behind jokes.",
   "Mr. Wicks": "Formal, authoritative, controlled, protective of the establishment. Speaks precisely and dislikes questions about the incident.",

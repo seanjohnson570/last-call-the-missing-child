@@ -1,4 +1,4 @@
-// LAST CALL shared character AI Worker — deployment refresh 2026-12-31.
+// LAST CALL shared character AI Worker — shared chat and microphone transcription.
 const personalities = {
   "Ollie": "Friendly, playful, welcoming, but occasionally unsettling. He knows fragments about the missing child and hides things behind jokes.",
   "Mr. Wicks": "Formal, authoritative, controlled, protective of the establishment. Speaks precisely and dislikes questions about the incident.",
@@ -26,7 +26,7 @@ export default {
     }});
     const url = new URL(request.url);
     if (url.pathname === "/health" && request.method === "GET") return json({ ok: true, service: "LAST CALL AI" });
-    if (url.pathname !== "/chat" || request.method !== "POST") return json({ error: "Not found." }, 404);
+    if (!["/chat", "/listen"].includes(url.pathname) || request.method !== "POST") return json({ error: "Not found." }, 404);
     if (!env.GEMINI_API_KEY) return json({ error: "AI service is not configured yet." }, 503);
 
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
@@ -37,9 +37,29 @@ export default {
     else entry.count++;
 
     const length = Number(request.headers.get("Content-Length") || 0);
-    if (length > 12_000) return json({ error: "Message is too long." }, 413);
+    if (length > 4_000_000) return json({ error: "Audio or message is too large." }, 413);
     let body;
     try { body = await request.json(); } catch { return json({ error: "Invalid request." }, 400); }
+    if (url.pathname === "/listen") {
+      const audioBase64 = String(body?.audioBase64 || "");
+      const mimeType = String(body?.mimeType || "audio/webm").split(";")[0];
+      if (!audioBase64 || audioBase64.length > 3_800_000) return json({ error: "Audio clip is missing or too large." }, 400);
+      if (!["audio/webm", "audio/ogg", "audio/mp4", "audio/wav"].includes(mimeType)) return json({ error: "Unsupported microphone audio format." }, 400);
+      try {
+        const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY), {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ role: "user", parts: [
+            { text: "Transcribe the spoken English words in this short microphone recording. Return only the words actually spoken. If there is no clear speech, return an empty string." },
+            { inline_data: { mime_type: mimeType, data: audioBase64 } }
+          ] }], generationConfig: { temperature: 0, maxOutputTokens: 120 } })
+        });
+        const data = await upstream.json();
+        if (!upstream.ok) return json({ error: data?.error?.message || "Speech transcription is temporarily unavailable." }, upstream.status === 429 ? 429 : 502);
+        const transcript = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim() || "";
+        return json({ transcript: transcript.slice(0, 1200) });
+      } catch { return json({ error: "The shared speech service could not be reached." }, 502); }
+    }
+
     const character = String(body?.character || "Ollie").slice(0, 40);
     if (!Object.hasOwn(personalities, character)) return json({ error: "Unknown character." }, 400);
     const message = String(body?.message || "").trim().slice(0, 1200);

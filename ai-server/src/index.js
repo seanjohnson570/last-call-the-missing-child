@@ -46,7 +46,7 @@ export default {
       if (!audioBase64 || audioBase64.length > 3_800_000) return json({ error: "Audio clip is missing or too large." }, 400);
       if (!["audio/webm", "audio/ogg", "audio/mp4", "audio/wav"].includes(mimeType)) return json({ error: "Unsupported microphone audio format." }, 400);
       try {
-        const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY), {
+        const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY), {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ contents: [{ role: "user", parts: [
             { text: "Transcribe the spoken English words in this short microphone recording. Return only the words actually spoken. If there is no clear speech, return an empty string." },
@@ -70,7 +70,7 @@ export default {
     })) : [];
     const system = "You are " + character + ", an animatronic performer in LAST CALL: THE MISSING CHILD, a tense first-person survival horror game set in the abandoned Wonderbite Pizza & Play. Personality: " + personalities[character] + " Stay in character. Respond naturally to the player, not with numbered choices. Keep replies concise (usually 1-4 sentences). Reveal clues gradually, react to the player's words, and use established conversation context. Do not claim to see or hear anything beyond what the player tells you. Keep horror atmospheric, not gratuitously graphic. Never break character unless asked about game controls.";
     try {
-      const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY), {
+      const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY), {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ system_instruction: { parts: [{ text: system }] }, contents: [...history, { role: "user", parts: [{ text: message }] }], generationConfig: { temperature: 0.9, maxOutputTokens: 180 } })
       });

@@ -51,7 +51,7 @@ $('journalBtn').onclick=()=>{hide('pause');$('journalText').innerHTML='<b>Eviden
 $('saveBtn').onclick=()=>{localStorage.setItem('lastCallSave',JSON.stringify({...state,player:{x:camera.position.x,z:camera.position.z},yaw,pitch}));toast('GAME SAVED ON THIS PC')};
 $('mainMenu').onclick=()=>{paused=false;menu=true;stopMic();window.speechSynthesis?.cancel();hide('pause');$('menu').style.display='flex';$('hud').style.display='none';document.exitPointerLock?.()};
 $('endTalk').onclick=()=>{talking=false;window.speechSynthesis?.cancel();stopAudioCapture();hide('dialogue');renderer.domElement.requestPointerLock?.()};
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>hide(b.dataset.close));
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{hide(b.dataset.close);if(b.dataset.close==='mapPanel'){mapOpen=false;paused=false;renderer.domElement.requestPointerLock?.()}});
 renderer.domElement.addEventListener('click',()=>{if(!menu&&!paused&&!talking){renderer.domElement.focus();try{renderer.domElement.requestPointerLock?.()}catch{}}});
 renderer.domElement.addEventListener('mousedown',()=>{mouseDown=true;renderer.domElement.focus()});document.addEventListener('mouseup',()=>{mouseDown=false});
 document.addEventListener('mousemove',e=>{if((document.pointerLockElement===renderer.domElement||mouseDown)&&!paused&&!menu&&!talking){yaw-=e.movementX*.002;pitch=Math.max(-1.2,Math.min(1.2,pitch-e.movementY*.002))}});

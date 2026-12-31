@@ -1,0 +1,10 @@
+name = "last-call-ai"
+main = "src/index.js"
+compatibility_date = "2026-12-31"
+workers_dev = true
+
+[observability]
+enabled = true
+
+[secrets]
+required = ["GEMINI_API_KEY"]

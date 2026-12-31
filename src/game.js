@@ -3,6 +3,7 @@ const $=id=>document.getElementById(id),root=$('game'),ui=$('ui');
 let renderer,scene,camera,clock,raf,paused=true,menu=true,talking=false,flashlight=false,voice=false,mic=null,analyser=null,recognition=null;
 const state={items:[],notes:[],chapter:0,battery:100,trust:0};
 const keys={},colliders=[],objects=[],lights=[];
+let mouseDown=false;
 let yaw=0,pitch=0,task=0,active='Ollie',dialogue='first',toastTime=0;
 const material=(c)=>new THREE.MeshBasicMaterial({color:c,fog:true});
 const m={wall:material(0x514e49),floor:material(0x353535),wood:material(0x46372b),metal:material(0x55585a),gold:material(0x92744e),glow:material(0x9b8060),dark:material(0x17191b)};
@@ -35,14 +36,14 @@ function toast(s){$('toast').textContent=s;$('toast').style.display='block';toas
 function addNote(s){if(!state.notes.includes(s))state.notes.push(s)}
 function show(id){$(id).style.display='flex'}function hide(id){$(id).style.display='none'}
 function build(){
- renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(root.clientWidth,root.clientHeight);root.insertBefore(renderer.domElement,ui);
+ renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(root.clientWidth,root.clientHeight);renderer.domElement.tabIndex=0;renderer.domElement.style.outline='none';root.insertBefore(renderer.domElement,ui);
  scene=new THREE.Scene();scene.background=new THREE.Color(0x151719);scene.fog=new THREE.FogExp2(0x151719,.035);
  camera=new THREE.PerspectiveCamera(75,root.clientWidth/root.clientHeight,.08,100);camera.position.set(0,1.65,14);scene.add(camera);
  scene.add(new THREE.HemisphereLight(0xb8c5d1,0x393027,.7));const amb=new THREE.AmbientLight(0x9a948a,.5);scene.add(amb);
  const spot=new THREE.SpotLight(0xffe8c5,0,28,Math.PI/8,.5,1);camera.add(spot);spot.target.position.set(0,0,-1);camera.add(spot.target);window.flashlightLight=spot;
  box(0,-.15,0,28,.3,42,m.floor,false);wall(-14,0,.5,42);wall(14,0,.5,42);wall(0,21,28,.5);wall(0,-21,28,.5);
  wall(-5,8,.3,14);wall(5,8,.3,14);wall(-5,-8,.3,12);wall(5,-8,.3,12);
- box(0,.6,14,5,1.2,1,m.wood);box(0,1,14,1,.1,.2,m.gold,false,'Reception terminal');
+ box(0,.6,11,5,1.2,1,m.wood);box(0,1,11,1,.1,.2,m.gold,false,'Reception terminal');
  for(let z=10;z>=-14;z-=6){for(let x of [-10,-5,0,5,10]){point(x,3.6,z,.28);box(x,3.7,z,1.1,.08,.25,m.glow,false)}}
  for(let x of [-9,9])for(let z of [5,-2,-9])box(x,.65,z,1.5,1.3,2,m.wood);
  box(-10,.35,-11,.3,.1,.5,m.gold,false,'Employee entrance key');
@@ -71,7 +72,11 @@ $('saveBtn').onclick=()=>{localStorage.setItem('lastCallSave',JSON.stringify(sta
 $('mainMenu').onclick=()=>{paused=false;menu=true;stopMic();hide('pause');$('menu').style.display='flex';$('hud').style.display='none';document.exitPointerLock?.()};
 $('endTalk').onclick=()=>{talking=false;if(recognition)try{recognition.stop()}catch{};hide('dialogue');renderer.domElement.requestPointerLock?.()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>hide(b.dataset.close));
-renderer.domElement.addEventListener('click',()=>{if(!menu&&!paused&&!talking)renderer.domElement.requestPointerLock?.()});
-document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&!paused&&!talking){yaw-=e.movementX*.002;pitch=Math.max(-1.2,Math.min(1.2,pitch-e.movementY*.002))}});
+renderer.domElement.addEventListener('click',()=>{if(!menu&&!paused&&!talking){renderer.domElement.focus();try{renderer.domElement.requestPointerLock?.()}catch{}}});
+renderer.domElement.addEventListener('mousedown',()=>{mouseDown=true;renderer.domElement.focus()});
+document.addEventListener('mouseup',()=>{mouseDown=false});
+document.addEventListener('mousemove',e=>{if((document.pointerLockElement===renderer.domElement||mouseDown)&&!paused&&!menu&&!talking){yaw-=e.movementX*.002;pitch=Math.max(-1.2,Math.min(1.2,pitch-e.movementY*.002))}});
+document.addEventListener('pointerlockerror',()=>{toast('Mouse capture unavailable. Click and drag to look around.')});
+window.addEventListener('blur',()=>{mouseDown=false;for(const k in keys)keys[k]=false});
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Escape'&&!menu){if(talking){$('endTalk').click();return}paused=!paused;paused?show('pause'):hide('pause');document.exitPointerLock?.()}if(menu||paused||talking)return;if(e.code==='KeyE')interact();if(e.code==='KeyT')talk();if(e.code==='KeyF'){flashlight=!flashlight;window.flashlightLight.intensity=flashlight?3:0}if(e.code==='Tab'){e.preventDefault();$('journalBtn').click()}});
 document.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('resize',resize);window.addEventListener('beforeunload',()=>{cancelAnimationFrame(raf);stopMic();renderer.dispose()});

@@ -1,0 +1,21 @@
+{
+  "name": "last-call-the-missing-child",
+  "version": "0.1.0",
+  "description": "Standalone Windows edition of LAST CALL: THE MISSING CHILD",
+  "main": "main.cjs",
+  "scripts": {
+    "build": "esbuild src/game.js --bundle --format=iife --outfile=dist/game.bundle.js",
+    "start": "npm run build && electron .",
+    "dist:win": "npm run build && electron-builder --win nsis"
+  },
+  "dependencies": { "three": "^0.180.0" },
+  "devDependencies": { "electron": "^39.2.7", "electron-builder": "^26.0.12", "esbuild": "^0.27.2" },
+  "build": {
+    "appId": "com.lastcall.themissingchild",
+    "productName": "LAST CALL - THE MISSING CHILD",
+    "asar": true,
+    "files": ["main.cjs", "preload.cjs", "index.html", "dist/**", "package.json"],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "artifactName": "LAST-CALL-Setup-${version}.${ext}" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true }
+  }
+}

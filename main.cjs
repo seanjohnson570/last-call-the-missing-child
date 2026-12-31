@@ -8,6 +8,13 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 ipcMain.handle('gemini:has-key', () => true);
 ipcMain.handle('gemini:save-key', () => true);
+ipcMain.handle('speech:transcribe', async (_event, payload) => {
+  const response = await fetch('https://last-call-ai.rustyyakentertainment.workers.dev/listen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ audioBase64: String(payload?.audioBase64 || ''), mimeType: String(payload?.mimeType || 'audio/webm') }), signal: AbortSignal.timeout(25000) });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data?.error || 'Speech service error (' + response.status + ').');
+  return String(data.transcript || '').trim();
+});
+
 ipcMain.handle('gemini:chat', async (_event, payload) => {
   const response = await fetch(AI_SERVER_URL, {
     method: 'POST',

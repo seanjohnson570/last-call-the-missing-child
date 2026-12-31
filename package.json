@@ -6,7 +6,7 @@
   "scripts": {
     "build": "esbuild src/game.js --bundle --format=iife --outfile=dist/game.bundle.js",
     "start": "npm run build && electron .",
-    "dist:win": "npm run build && electron-builder --win nsis"
+    "dist:win": "npm run build && electron-builder --win nsis --publish never"
   },
   "dependencies": { "three": "^0.180.0" },
   "devDependencies": { "electron": "^39.2.7", "electron-builder": "^26.0.12", "esbuild": "^0.27.2" },

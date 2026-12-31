@@ -1,8 +1,8 @@
 const { app, BrowserWindow, session, ipcMain } = require('electron');
 const path = require('path');
 
-// Replace ACCOUNT-SUBDOMAIN with the workers.dev subdomain shown in your Cloudflare account.
-const AI_SERVER_URL = 'https://last-call-ai.ACCOUNT-SUBDOMAIN.workers.dev/chat';
+// Shared Cloudflare Worker endpoint. The account workers.dev subdomain is rustyyakentertainment.
+const AI_SERVER_URL = 'https://last-call-ai.rustyyakentertainment.workers.dev/chat';
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
